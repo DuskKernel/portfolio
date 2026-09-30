@@ -1,0 +1,126 @@
+# =============================================================================
+# robots.txt — portfolio.kosuiroom.ovh
+# =============================================================================
+# Policy: Allow legitimate search engine crawlers. Block AI training scrapers
+# and data extraction bots that harvest content for model training.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Default: allow all well-behaved crawlers
+# ---------------------------------------------------------------------------
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /resume.pdf
+Disallow: /resume?pdf=1
+Disallow: /*/resume?pdf=1
+
+# ---------------------------------------------------------------------------
+# OpenAI crawlers
+# ---------------------------------------------------------------------------
+User-Agent: GPTBot
+Disallow: /
+
+User-Agent: ChatGPT-User
+Disallow: /
+
+User-Agent: OAI-SearchBot
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Google AI training (Gemini/Bard) — distinct from Googlebot (Search)
+# ---------------------------------------------------------------------------
+User-Agent: Google-Extended
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Anthropic crawlers
+# ---------------------------------------------------------------------------
+User-Agent: ClaudeBot
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+User-Agent: Claude-Web
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Meta AI crawlers
+# ---------------------------------------------------------------------------
+User-Agent: Meta-ExternalAgent
+Disallow: /
+
+User-Agent: Meta-ExternalFetcher
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Apple AI training — distinct from Applebot (Siri/Spotlight)
+# ---------------------------------------------------------------------------
+User-Agent: Applebot-Extended
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Common Crawl — datasets widely used for LLM training
+# ---------------------------------------------------------------------------
+User-Agent: CCBot
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# ByteDance / TikTok
+# ---------------------------------------------------------------------------
+User-Agent: Bytespider
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Perplexity AI
+# ---------------------------------------------------------------------------
+User-Agent: PerplexityBot
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Amazon AI (Alexa)
+# ---------------------------------------------------------------------------
+User-Agent: Amazonbot
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Cohere AI
+# ---------------------------------------------------------------------------
+User-Agent: cohere-ai
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Other AI data scrapers and dataset builders
+# ---------------------------------------------------------------------------
+User-Agent: Diffbot
+Disallow: /
+
+User-Agent: Ai2Bot
+Disallow: /
+
+User-Agent: Ai2Bot-Dolma
+Disallow: /
+
+User-Agent: YouBot
+Disallow: /
+
+User-Agent: omgilibot
+Disallow: /
+
+User-Agent: Webzio-Extended
+Disallow: /
+
+User-Agent: iaskspider
+Disallow: /
+
+User-Agent: img2dataset
+Disallow: /
+
+User-Agent: Timpibot
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# Sitemap
+# ---------------------------------------------------------------------------
+Sitemap: https://portfolio.kosuiroom.ovh/sitemap.xml

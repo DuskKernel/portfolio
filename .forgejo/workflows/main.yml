@@ -1,0 +1,301 @@
+name: Build and Publish
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Test
+        run: bun test
+
+      - name: Build
+        run: bun run build
+
+  analyze:
+    name: SonarQube Analysis
+    runs-on: ubuntu-latest
+    container:
+      image: sonarsource/sonar-scanner-cli:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: SonarQube Scan
+        run: sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+  sync-issues:
+    name: Sync SonarQube Issues
+    runs-on: ubuntu-latest
+    needs: analyze
+    if: always()
+    permissions:
+      issues: write
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends jq curl
+
+      - name: Sync Forgejo issues from SonarQube findings
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_PROJECT_KEY: portfolio
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORGEJO_API: ${{ github.server_url }}/api/v1
+          REPO: ${{ github.repository }}
+        run: |
+          set +e
+
+          # ── Ensure Forgejo labels exist, return their numeric IDs ─────────────
+          ensure_label() {
+            local name="$1" color="$2"
+            local id
+            id=$(curl -sf \
+              -H "Authorization: token $FORGEJO_TOKEN" \
+              "$FORGEJO_API/repos/$REPO/labels" \
+              | jq -r --arg n "$name" '.[] | select(.name == $n) | .id')
+            if [ -z "$id" ]; then
+              id=$(curl -sf -X POST \
+                -H "Authorization: token $FORGEJO_TOKEN" \
+                -H "Content-Type: application/json" \
+                "$FORGEJO_API/repos/$REPO/labels" \
+                -d "{\"name\": \"$name\", \"color\": \"$color\"}" \
+                | jq -r '.id')
+            fi
+            echo "$id"
+          }
+
+          LABEL_HIGH=$(ensure_label   "sonar:high"     "#e11d48")
+          LABEL_MEDIUM=$(ensure_label "sonar:medium"   "#f97316")
+          LABEL_LOW=$(ensure_label    "sonar:low"      "#eab308")
+          LABEL_EASY=$(ensure_label   "sonar:easy-fix" "#22c55e")
+          echo "Labels — high:$LABEL_HIGH medium:$LABEL_MEDIUM low:$LABEL_LOW easy:$LABEL_EASY"
+
+          # ── Parse SonarQube effort string (e.g. "2h30min") to minutes ─────────
+          parse_effort_mins() {
+            local e="$1"
+            local d h m
+            d=$(echo "$e" | grep -oE '[0-9]+d'   2>/dev/null | tr -d 'd'   || true)
+            h=$(echo "$e" | grep -oE '[0-9]+h'   2>/dev/null | tr -d 'h'   || true)
+            m=$(echo "$e" | grep -oE '[0-9]+min' 2>/dev/null | tr -d 'min' || true)
+            echo $(( ${d:-0} * 480 + ${h:-0} * 60 + ${m:-0} ))
+          }
+
+          # ── Query ALL open SonarQube issues ──────────────────────────────────
+          echo "Querying SonarQube for all open issues..."
+          ISSUES_JSON=$(curl -sf -u "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/issues/search?componentKeys=$SONAR_PROJECT_KEY&resolved=false&types=BUG,VULNERABILITY,CODE_SMELL&ps=500" \
+            2>/dev/null || echo '{"issues":[]}')
+
+          ISSUE_COUNT=$(echo "$ISSUES_JSON" | jq '.issues | length')
+          echo "Open issues found: $ISSUE_COUNT"
+
+          if [ "$ISSUE_COUNT" -eq 0 ]; then
+            echo "No open issues in SonarQube — nothing to sync"
+            exit 0
+          fi
+
+          # ── Create a Forgejo issue for each finding, or update if it exists ──
+          echo "$ISSUES_JSON" | jq -c '.issues[]' | while IFS= read -r ISSUE; do
+            KEY=$(echo       "$ISSUE" | jq -r '.key')
+            TYPE=$(echo      "$ISSUE" | jq -r '.type')
+            SEVERITY=$(echo  "$ISSUE" | jq -r '.severity')
+            MESSAGE=$(echo   "$ISSUE" | jq -r '.message' | cut -c1-100)
+            COMPONENT=$(echo "$ISSUE" | jq -r '.component' | sed "s|^${SONAR_PROJECT_KEY}:||")
+            LINE=$(echo      "$ISSUE" | jq -r '.line // "N/A"')
+            RULE=$(echo      "$ISSUE" | jq -r '.rule')
+            EFFORT=$(echo    "$ISSUE" | jq -r '.effort // ""')
+            DASHBOARD_URL="$SONAR_HOST_URL/project/issues?id=$SONAR_PROJECT_KEY&issues=$KEY&open=$KEY"
+
+            TITLE="[SonarQube:$KEY] $SEVERITY $TYPE: $MESSAGE"
+
+            # ── Urgency label ────────────────────────────────────────────────
+            case "$SEVERITY" in
+              BLOCKER|CRITICAL) URGENCY_ID="$LABEL_HIGH"   ;;
+              MAJOR)            URGENCY_ID="$LABEL_MEDIUM" ;;
+              *)                URGENCY_ID="$LABEL_LOW"    ;;
+            esac
+
+            # ── Easy-fix label (effort ≤ 10 min) ────────────────────────────
+            EFFORT_MINS=$(parse_effort_mins "$EFFORT")
+            if [ -n "$EFFORT" ] && [ "$EFFORT_MINS" -gt 0 ] && [ "$EFFORT_MINS" -le 10 ]; then
+              LABELS_ARR="[$URGENCY_ID, $LABEL_EASY]"
+            else
+              LABELS_ARR="[$URGENCY_ID]"
+            fi
+
+            BODY=$(jq -rn \
+              --arg type     "$TYPE" \
+              --arg severity "$SEVERITY" \
+              --arg rule     "$RULE" \
+              --arg file     "$COMPONENT" \
+              --arg line     "$LINE" \
+              --arg effort   "${EFFORT:-N/A}" \
+              --arg message  "$MESSAGE" \
+              --arg url      "$DASHBOARD_URL" \
+              --arg key      "$KEY" \
+              '"## SonarQube Finding\n\n| Field | Value |\n|---|---|\n| **Type** | \($type) |\n| **Severity** | \($severity) |\n| **Rule** | `\($rule)` |\n| **File** | `\($file)` |\n| **Line** | \($line) |\n| **Est. effort** | \($effort) |\n\n**Message:** \($message)\n\n[View in SonarQube](\($url))\n\n<!-- sonar-key: \($key) -->"')
+
+            # ── Find existing open Forgejo issue for this key ────────────────
+            SEARCH=$(curl -sf \
+              -H "Authorization: token $FORGEJO_TOKEN" \
+              "$FORGEJO_API/repos/$REPO/issues?state=open&type=issues&q=$(echo "SonarQube:$KEY" | jq -Rr @uri)" \
+              2>/dev/null || echo '[]')
+            EXISTING_NUM=$(echo "$SEARCH" | jq -r \
+              --arg key "SonarQube:$KEY" \
+              'map(select(.title | contains($key))) | first | .number // empty')
+
+            if [ -n "$EXISTING_NUM" ]; then
+              # ── Update existing issue ──────────────────────────────────────
+              curl -sf -X PATCH \
+                -H "Authorization: token $FORGEJO_TOKEN" \
+                -H "Content-Type: application/json" \
+                "$FORGEJO_API/repos/$REPO/issues/$EXISTING_NUM" \
+                -d "$(jq -n --arg body "$BODY" '{body: $body}')" > /dev/null
+              curl -sf -X PUT \
+                -H "Authorization: token $FORGEJO_TOKEN" \
+                -H "Content-Type: application/json" \
+                "$FORGEJO_API/repos/$REPO/issues/$EXISTING_NUM/labels" \
+                -d "{\"labels\": $LABELS_ARR}" > /dev/null
+              echo "  [$KEY] Updated Forgejo issue #$EXISTING_NUM (labels: $LABELS_ARR)"
+            else
+              # ── Create new issue ───────────────────────────────────────────
+              PAYLOAD=$(jq -n \
+                --arg    title  "$TITLE" \
+                --arg    body   "$BODY" \
+                --argjson labels "$LABELS_ARR" \
+                '{title: $title, body: $body, labels: $labels}')
+              RESULT=$(curl -sf -X POST \
+                -H "Authorization: token $FORGEJO_TOKEN" \
+                -H "Content-Type: application/json" \
+                "$FORGEJO_API/repos/$REPO/issues" \
+                -d "$PAYLOAD" \
+                2>/dev/null || echo '{}')
+              ISSUE_NUMBER=$(echo "$RESULT" | jq -r '.number // "error"')
+              echo "  [$KEY] Created Forgejo issue #$ISSUE_NUMBER (labels: $LABELS_ARR)"
+            fi
+          done
+
+          echo "Done"
+
+      # ────────────────────────────────────────────────────────────────────────
+      - name: Close resolved Forgejo issues
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_PROJECT_KEY: portfolio
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORGEJO_API: ${{ github.server_url }}/api/v1
+          REPO: ${{ github.repository }}
+        run: |
+          set +e
+
+          # ── Fetch all currently open SonarQube issue keys ────────────────────
+          echo "Fetching all open SonarQube issues for $SONAR_PROJECT_KEY..."
+          OPEN_JSON=$(curl -sf -u "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/issues/search?componentKeys=$SONAR_PROJECT_KEY&resolved=false&ps=500" \
+            2>/dev/null || echo '{"issues":[]}')
+          OPEN_KEYS=$(echo "$OPEN_JSON" | jq -r '[.issues[].key] | join("\n")')
+          echo "Open in SonarQube: $(echo "$OPEN_KEYS" | grep -c .)"
+
+          # ── Page through open Forgejo issues that contain [SonarQube: ────────
+          PAGE=1
+          while true; do
+            FI_PAGE=$(curl -sf \
+              -H "Authorization: token $FORGEJO_TOKEN" \
+              "$FORGEJO_API/repos/$REPO/issues?state=open&type=issues&q=SonarQube%3A&limit=50&page=$PAGE" \
+              2>/dev/null || echo '[]')
+
+            COUNT=$(echo "$FI_PAGE" | jq 'length')
+            if [ "$COUNT" -eq 0 ]; then break; fi
+
+            echo "$FI_PAGE" | jq -c '.[]' | while IFS= read -r FI; do
+              FTITLE=$(echo "$FI" | jq -r '.title')
+              FNUM=$(echo   "$FI" | jq -r '.number')
+
+              # Extract the SonarQube key from "[SonarQube:XXXX]"
+              SKEY=$(echo "$FTITLE" | sed -n 's/.*\[SonarQube:\([^]]*\)\].*/\1/p')
+              if [ -z "$SKEY" ]; then continue; fi
+
+              if echo "$OPEN_KEYS" | grep -qF "$SKEY"; then
+                continue  # Still open in SonarQube — leave it alone
+              fi
+
+              echo "  Closing Forgejo issue #$FNUM [$SKEY] — no longer open in SonarQube"
+              curl -sf -X PATCH \
+                -H "Authorization: token $FORGEJO_TOKEN" \
+                -H "Content-Type: application/json" \
+                "$FORGEJO_API/repos/$REPO/issues/$FNUM" \
+                -d '{"state": "closed"}' > /dev/null
+            done
+
+            PAGE=$((PAGE + 1))
+          done
+
+          echo "Auto-close pass complete"
+
+  publish:
+    name: Publish Docker image
+    runs-on: ubuntu-latest
+    needs: [build, analyze]
+    # Temporarily disabled: this job builds and pushes Docker images.
+    if: false
+    container:
+      image: gcr.io/kaniko-project/executor:debug
+    steps:
+      - name: Build and push
+        env:
+          REGISTRY_URL: ${{ secrets.REGISTRY_URL }}
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: |
+          REGISTRY=$(echo "${REGISTRY_URL}" | sed 's|^https\?://||')
+          SERVER_HOST=$(echo "${{ github.server_url }}" | sed 's|^https\?://||')
+
+          # Configure registry credentials for kaniko
+          mkdir -p /kaniko/.docker
+          printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}' \
+            "$REGISTRY" "$REGISTRY_USERNAME" "$REGISTRY_PASSWORD" \
+            > /kaniko/.docker/config.json
+
+          # Build and push (kaniko clones the repo via built-in go-git)
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+
+          /kaniko/executor \
+            --context "git://${{ github.token }}@${SERVER_HOST}/${{ github.repository }}.git#refs/heads/${{ github.ref_name }}" \
+            --destination "${REGISTRY}/portfolio:latest" \
+            --destination "${REGISTRY}/portfolio:${SHORT_SHA}" \
+            --snapshot-mode=redo \
+            --skip-unused-stages \
+            --reproducible \
+            --push-retry=3 \
+            --image-download-retry=3 \
+            --cache=false

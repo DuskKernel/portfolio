@@ -1,0 +1,66 @@
+{
+  "nav": {
+    "home": "Home",
+    "blog": "Blog",
+    "resume": "Resume",
+    "language": "Select language",
+    "primary": "Primary navigation",
+    "skip_to_content": "Skip to content"
+  },
+  "home": {
+    "alt_profile": "Profile photo",
+    "bio_hi": "Hi!",
+    "bio_line1": "I'm a generalist developer focused on building functional, scalable systems. My go-to tools are C#, TypeScript, and Docker, deployed on Linux environments that I manage myself through self-hosting. I enjoy solving backend challenges and creating web experiences that work reliably.",
+    "bio_line2": "Outside of my main projects, I occasionally experiment with game development in Godot—it's a fun way to stretch my creativity and learn new patterns. I'm dedicated to keeping up with industry trends and evolving frameworks. When I need to step away from the screen, you'll find me at the gym or picking up a new hobby.",
+    "projects": "Projects",
+    "get_in_contact": "Get in touch",
+    "contact_blurb": "Feel free to reach out — whether it's about a project, a job opportunity, or just to say hi.",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "no_repos": "No public repositories found.",
+    "repos_unavailable": "Projects are temporarily unavailable.",
+    "seo_title": "Pontus Göth — Developer Portfolio",
+    "seo_description": "Generalist developer building scalable backend systems and web experiences with C#, TypeScript, and Docker.",
+    "og_image_alt": "Pontus Göth — developer portfolio"
+  },
+  "blog": {
+    "title": "Blog",
+    "no_posts": "No posts yet.",
+    "back": "Back to Blog",
+    "not_found": "Post not found",
+    "unavailable": "Blog posts are temporarily unavailable.",
+    "seo_title": "Blog | Pontus Göth",
+    "seo_description": "Articles and thoughts on web development, technology, and more by Pontus Göth."
+  },
+  "resume": {
+    "download": "Download PDF",
+    "title": "Developer",
+    "summary_heading": "Summary",
+    "summary_text": "Passionate developer specializing in web and game development, mostly backend or implementing functionality. I love building interactive experiences and learning new technologies.",
+    "experience_heading": "Experience",
+    "job1_title": "Job Title",
+    "job1_company": "Company Name · Full-time",
+    "job1_period": "2022 – Present",
+    "job1_bullet1": "Describe a key responsibility or achievement here.",
+    "job1_bullet2": "Another accomplishment or technology used.",
+    "job2_title": "Previous Role",
+    "job2_company": "Previous Company · Part-time",
+    "job2_period": "2020 – 2022",
+    "job2_bullet1": "Describe a key responsibility or achievement here.",
+    "job2_bullet2": "Another accomplishment or technology used.",
+    "education_heading": "Education",
+    "edu1_degree": "Degree / Programme",
+    "edu1_institution": "Institution Name",
+    "edu1_period": "2018 – 2022",
+    "skills_heading": "Skills",
+    "seo_title": "Resume — Pontus Göth",
+    "seo_description": "Resume of Pontus Göth, a developer specializing in web and game development."
+  },
+  "projects": {
+    "no_description": "No description provided.",
+    "carousel_label": "GitHub projects",
+    "previous": "Previous project",
+    "next": "Next project",
+    "slide_status": "Project {current} of {total}"
+  }
+}

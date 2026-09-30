@@ -1,0 +1,57 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "private": true,
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "build": "bun --bun run nuxt build",
+    "dev": "bun --bun run nuxt dev",
+    "generate": "bun --bun run nuxt generate",
+    "preview": "bun --bun run nuxt preview",
+    "postinstall": "bun --bun run nuxt prepare",
+    "setup:browsers": "playwright install chromium",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "bun test",
+    "typecheck": "bun --bun run nuxt typecheck",
+    "check": "bun run lint && bun run typecheck && bun test && bun run build",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx --no-install lint-staged"
+  },
+  "lint-staged": {
+    "*.{js,ts,mjs,vue}": "eslint --fix"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.3.0",
+    "@fortawesome/free-brands-svg-icons": "^7.3.0",
+    "@fortawesome/free-regular-svg-icons": "^7.3.0",
+    "@fortawesome/free-solid-svg-icons": "^7.3.0",
+    "@fortawesome/vue-fontawesome": "^3.3.1",
+    "@nuxt/content": "^3.15.0",
+    "@nuxt/fonts": "^0.14.0",
+    "@nuxt/image": "^2.0.0",
+    "@nuxtjs/i18n": "^10.4.1",
+    "@nuxtjs/sitemap": "^8.2.2",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@octokit/rest": "^22.0.1",
+    "better-sqlite3": "^12.11.1",
+    "keen-slider": "^6.8.6",
+    "nuxt": "^4.4.8",
+    "playwright": "^1.61.1",
+    "vue": "^3.5.39",
+    "vue-router": "^5.1.0"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.16.0",
+    "@types/bun": "^1.3.14",
+    "@types/node": "^26.1.1",
+    "eslint": "^10.7.0",
+    "estree-walker": "2.0.2",
+    "lint-staged": "^17.0.8",
+    "simple-git-hooks": "^2.13.1",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.2.6"
+  }
+}

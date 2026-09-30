@@ -1,0 +1,66 @@
+{
+  "nav": {
+    "home": "Hem",
+    "blog": "Blogg",
+    "resume": "CV",
+    "language": "Välj språk",
+    "primary": "Huvudnavigering",
+    "skip_to_content": "Hoppa till innehållet"
+  },
+  "home": {
+    "alt_profile": "Profilfoto",
+    "bio_hi": "Hej!",
+    "bio_line1": "Jag är en generalistisk utvecklare med fokus på att bygga funktionella, skalbara system. Mina favoritverktyg är C#, TypeScript och Docker, driftsatta i Linux-miljöer som jag hanterar själv via självhosting. Jag gillar att lösa backendutmaningar och skapa webbupplevelser som fungerar tillförlitligt.",
+    "bio_line2": "Utanför mina huvudprojekt experimenterar jag ibland med spelutveckling i Godot – ett roligt sätt att utmana kreativiteten och lära mig nya mönster. Jag strävar efter att hålla mig uppdaterad med branschtrender och nya ramverk. När jag behöver ta en paus från skärmen hittar du mig på gymmet eller när jag plockar upp en ny hobby.",
+    "projects": "Projekt",
+    "get_in_contact": "Hör av dig",
+    "contact_blurb": "Tveka inte att höra av dig — oavsett om det gäller ett projekt, en jobbmöjlighet eller bara för att säga hej.",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "no_repos": "Inga offentliga arkiv hittades.",
+    "repos_unavailable": "Projekten är tillfälligt otillgängliga.",
+    "seo_title": "Pontus Göth — Utvecklarportfölj",
+    "seo_description": "Generalistisk utvecklare som bygger skalbara backendsystem och webbupplevelser med C#, TypeScript och Docker.",
+    "og_image_alt": "Pontus Göth — utvecklarportfölj"
+  },
+  "blog": {
+    "title": "Blogg",
+    "no_posts": "Inga inlägg ännu.",
+    "back": "Tillbaka till bloggen",
+    "not_found": "Inlägget hittades inte",
+    "unavailable": "Blogginläggen är tillfälligt otillgängliga.",
+    "seo_title": "Blogg | Pontus Göth",
+    "seo_description": "Artiklar och tankar om webbutveckling, teknik och mer av Pontus Göth."
+  },
+  "resume": {
+    "download": "Ladda ner PDF",
+    "title": "Utvecklare",
+    "summary_heading": "Sammanfattning",
+    "summary_text": "Passionerad utvecklare med specialisering inom webb- och spelutveckling, med fokus på backend och implementering av funktionalitet. Jag älskar att bygga interaktiva upplevelser och att lära mig nya teknologier.",
+    "experience_heading": "Erfarenhet",
+    "job1_title": "Jobbtitel",
+    "job1_company": "Företagsnamn · Heltid",
+    "job1_period": "2022 – Nu",
+    "job1_bullet1": "Beskriv ett viktigt ansvar eller en prestation här.",
+    "job1_bullet2": "En annan prestation eller teknik som använts.",
+    "job2_title": "Tidigare roll",
+    "job2_company": "Tidigare företag · Deltid",
+    "job2_period": "2020 – 2022",
+    "job2_bullet1": "Beskriv ett viktigt ansvar eller en prestation här.",
+    "job2_bullet2": "En annan prestation eller teknik som använts.",
+    "education_heading": "Utbildning",
+    "edu1_degree": "Examen / Program",
+    "edu1_institution": "Läroanstalt",
+    "edu1_period": "2018 – 2022",
+    "skills_heading": "Färdigheter",
+    "seo_title": "CV — Pontus Göth",
+    "seo_description": "CV för Pontus Göth, en utvecklare med inriktning på webb- och spelutveckling."
+  },
+  "projects": {
+    "no_description": "Ingen beskrivning angiven.",
+    "carousel_label": "GitHub-projekt",
+    "previous": "Föregående projekt",
+    "next": "Nästa projekt",
+    "slide_status": "Projekt {current} av {total}"
+  }
+}

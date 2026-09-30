@@ -1,0 +1,82 @@
+@import "@fortawesome/fontawesome-svg-core/styles.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* === Buttons === */
+
+  /* Secondary action button: slate surface, sky hover (contact links, icon buttons) */
+  .btn-ghost {
+    @apply flex items-center gap-2.5 px-5 py-3 rounded-xl bg-slate-700 hover:bg-sky-600 text-slate-200 hover:text-white font-medium transition focus-visible:ring-2 focus-visible:ring-sky-400;
+  }
+
+  /* Outlined accent button: sky border/text, filled on hover (download, CTA) */
+  .btn-outline {
+    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded border border-sky-500 text-sky-400 font-semibold hover:bg-sky-500 hover:text-white transition text-sm focus-visible:ring-2 focus-visible:ring-sky-400;
+  }
+
+  /* === Cards === */
+
+  /* Base card surface used for project cards and similar containers */
+  .card {
+    @apply flex flex-col rounded-lg bg-slate-900 hover:bg-slate-800 transition;
+  }
+
+  /* === Navigation === */
+
+  /* Inactive nav link */
+  .nav-link {
+    @apply text-slate-300 hover:text-sky-400 transition;
+  }
+
+  /* Active/current nav link */
+  .nav-link-active {
+    @apply text-sky-500 font-semibold hover:text-sky-400 transition;
+  }
+}
+
+/* Page transitions */
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+/* Slide left — navigating forward (home → blog) */
+.slide-left-enter-from {
+  opacity: 0;
+  transform: translateX(40px);
+}
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+/* Slide right — navigating back (blog → home) */
+.slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-left-enter-active,
+  .slide-left-leave-active,
+  .slide-right-enter-active,
+  .slide-right-leave-active {
+    transition: none;
+  }
+
+  .slide-left-enter-from,
+  .slide-left-leave-to,
+  .slide-right-enter-from,
+  .slide-right-leave-to {
+    transform: none;
+  }
+}

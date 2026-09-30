@@ -1,0 +1,26 @@
+{
+  "name": "Portfolio (Bun + Nuxt)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "ubuntu",
+  "init": true,
+  "runArgs": ["--shm-size=1gb"],
+  "containerEnv": {
+    "NUXT_HOST": "0.0.0.0",
+    "PLAYWRIGHT_BROWSERS_PATH": "/ms-playwright"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Nuxt development server",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bun install --frozen-lockfile",
+  "customizations": {
+    "zed": {
+      "extensions": ["vue"]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "${NITRO_PORT:-3000}"
+    environment:
+      NUXT_GITHUB_TOKEN: ${NUXT_GITHUB_TOKEN}
+      NUXT_GITHUB_USERNAME: ${NUXT_GITHUB_USERNAME}
+      CHROMIUM_PATH: ${CHROMIUM_PATH:-/usr/bin/chromium}
+      NITRO_HOST: ${NITRO_HOST:-0.0.0.0}
+      NITRO_PORT: ${NITRO_PORT:-3000}

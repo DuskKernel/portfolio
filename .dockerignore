@@ -1,0 +1,29 @@
+# Version control and editor metadata
+.git
+.github
+.forgejo
+.devcontainer
+.vscode
+.idea
+
+# Dependencies and generated output
+node_modules
+.nuxt
+.output
+.nitro
+.data
+.cache
+dist
+coverage
+*.tsbuildinfo
+
+# Local configuration and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Files not needed by the image build
+README.md
+docker-compose.yml
+sonar-project.properties
