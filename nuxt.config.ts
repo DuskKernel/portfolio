@@ -47,13 +47,6 @@ export default defineNuxtConfig({
     },
   },
 
-  runtimeConfig: {
-    // Server-only — never exposed to the browser.
-    // Override via env vars: NUXT_GITHUB_TOKEN, NUXT_GITHUB_USERNAME
-    githubToken: '',
-    githubUsername: 'redines',
-  },
-
   routeRules: {
     '/**': {
       headers: {
@@ -67,6 +60,12 @@ export default defineNuxtConfig({
 
   sourcemap: { server: false, client: false },
   compatibilityDate: '2025-07-15',
+
+  // Match the runtime used by the scripts, CI, and Docker image. This also
+  // traces Bun's package exports into the standalone production output.
+  nitro: {
+    preset: 'bun',
+  },
 
   eslint: {
     config: {

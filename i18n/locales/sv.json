@@ -12,13 +12,9 @@
     "bio_hi": "Hej!",
     "bio_line1": "Jag är en generalistisk utvecklare med fokus på att bygga funktionella, skalbara system. Mina favoritverktyg är C#, TypeScript och Docker, driftsatta i Linux-miljöer som jag hanterar själv via självhosting. Jag gillar att lösa backendutmaningar och skapa webbupplevelser som fungerar tillförlitligt.",
     "bio_line2": "Utanför mina huvudprojekt experimenterar jag ibland med spelutveckling i Godot – ett roligt sätt att utmana kreativiteten och lära mig nya mönster. Jag strävar efter att hålla mig uppdaterad med branschtrender och nya ramverk. När jag behöver ta en paus från skärmen hittar du mig på gymmet eller när jag plockar upp en ny hobby.",
-    "projects": "Projekt",
     "get_in_contact": "Hör av dig",
     "contact_blurb": "Tveka inte att höra av dig — oavsett om det gäller ett projekt, en jobbmöjlighet eller bara för att säga hej.",
     "linkedin": "LinkedIn",
-    "github": "GitHub",
-    "no_repos": "Inga offentliga arkiv hittades.",
-    "repos_unavailable": "Projekten är tillfälligt otillgängliga.",
     "seo_title": "Pontus Göth — Utvecklarportfölj",
     "seo_description": "Generalistisk utvecklare som bygger skalbara backendsystem och webbupplevelser med C#, TypeScript och Docker.",
     "og_image_alt": "Pontus Göth — utvecklarportfölj"
@@ -55,12 +51,5 @@
     "skills_heading": "Färdigheter",
     "seo_title": "CV — Pontus Göth",
     "seo_description": "CV för Pontus Göth, en utvecklare med inriktning på webb- och spelutveckling."
-  },
-  "projects": {
-    "no_description": "Ingen beskrivning angiven.",
-    "carousel_label": "GitHub-projekt",
-    "previous": "Föregående projekt",
-    "next": "Nästa projekt",
-    "slide_status": "Projekt {current} av {total}"
   }
 }

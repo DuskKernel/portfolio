@@ -1,6 +1,6 @@
 # Pontus Göth — Portfolio
 
-Personal portfolio site built with Nuxt 4, featuring a blog, GitHub projects feed, and a resume page with server-side PDF generation.
+Personal portfolio site built with Nuxt 4, featuring a blog and a resume page with server-side PDF generation.
 
 ## Tech stack
 
@@ -13,12 +13,11 @@ Personal portfolio site built with Nuxt 4, featuring a blog, GitHub projects fee
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) v1.3.14 for local development, or [Docker](https://www.docker.com/)/[Podman](https://podman.io/) for the Dev Container
-- A GitHub personal access token (optional — without one the GitHub API falls back to 60 req/h)
+- [Bun](https://bun.sh) v1.3.14 for local development, or [Docker](https://www.docker.com/) for the Dev Container
 
 ## Dev container
 
-The repository includes a Dev Container with Bun, Git, native build tools, and the Chromium browser and system libraries required by Playwright. You only need [Docker](https://www.docker.com/) or [Podman](https://podman.io/) on the host; Bun and Chromium do not need to be installed locally.
+The repository includes a Dev Container with Bun, Git, native build tools, and the Chromium browser and system libraries required by Playwright. You only need [Docker](https://www.docker.com/) with Docker Compose on the host; Bun and Chromium do not need to be installed locally.
 
 In Zed:
 
@@ -27,7 +26,9 @@ In Zed:
 3. Wait for the first-time setup to run `bun install --frozen-lockfile`.
 4. Optionally copy `.env.example` to `.env`, then start the site with `bun run dev`.
 
-Port `3000` is forwarded automatically. If you use Podman, enable Zed's `use_podman` setting first.
+Port `3000` is forwarded automatically. Use Docker as the container engine in your editor.
+
+Dependencies and generated files (`node_modules`, `.nuxt`, `.output`, and `.data`) use dedicated Docker volumes owned by the container's `ubuntu` user. This prevents rootless Docker from treating host-generated dependencies as root-owned files and causing Bun's `Failed to link ... EEXIST` errors. After changing the Dev Container configuration, rebuild/recreate the container in your editor to apply the mounts. The workspace path is `/workspaces/portfolio`.
 
 Other editors and tools that implement the Dev Container specification can open `.devcontainer/devcontainer.json` directly.
 
@@ -36,7 +37,7 @@ Other editors and tools that implement the Dev Container specification can open 
 ### 1. Install dependencies
 
 ```bash
-bun install
+bun install --frozen-lockfile
 ```
 
 ### 2. Download the Playwright browser
@@ -59,8 +60,6 @@ cp .env.example .env
 
 | Variable | Required | Description |
 |---|---|---|
-| `NUXT_GITHUB_TOKEN` | No | GitHub fine-grained token with "Public Repositories (read-only)" permission. Without it the API is limited to 60 requests/hour. |
-| `NUXT_GITHUB_USERNAME` | No | GitHub username to fetch public repos for (defaults to `redines`). |
 | `CHROMIUM_PATH` | No | Path to a system Chromium binary. **Leave unset locally** — Playwright uses its own downloaded browser. Only set this in Docker/CI. |
 
 ## Development
@@ -85,67 +84,57 @@ Preview the production build locally:
 bun run preview
 ```
 
+The project builds with Nitro's `bun` preset to match its Bun runtime and SQLite connector. Rebuild after changing the preset; older `.output/` files may still target Node and fail to start with Bun (for example, with a missing `ofetch` package error).
+
 ## Docker
 
-Build and run with Docker:
+Build and run with Docker Compose:
+
+```bash
+docker compose up --build -d
+```
+
+Open `http://localhost:3000`. Compose publishes the application port on localhost. Set `PORTFOLIO_PORT` to change the host port, for example `PORTFOLIO_PORT=4000 docker compose up --build -d`.
+
+View logs or stop the application:
+
+```bash
+docker compose logs -f portfolio
+docker compose down
+```
+
+Alternatively, build and run directly with Docker:
 
 ```bash
 docker build -t portfolio .
 docker run -p 3000:3000 portfolio
 ```
 
-The Docker image uses Bun for both build and runtime. For this Nuxt app, the final image also installs the full production dependency tree into `server/node_modules`, because Bun resolves packages against the standalone server's local module tree and Nitro's traced copy can omit Bun-specific runtime files from transitive packages such as `ofetch`.
+The Docker image uses Bun for both build and runtime. Nuxt explicitly uses Nitro's `bun` preset so the standalone output includes Bun-compatible package exports.
 
 Docker installs also use `--ignore-scripts` to avoid compiling optional native modules such as `better-sqlite3` in CI. This project's Bun-targeted server output uses `bun:sqlite`, so those native install scripts are not required for the container build.
 
 The Docker image installs system Chromium via `apt-get` and sets `CHROMIUM_PATH=/usr/bin/chromium` automatically — no extra configuration needed.
 
-To pass a GitHub token at runtime:
-
-```bash
-docker run -p 3000:3000 -e NUXT_GITHUB_TOKEN=your_token portfolio
-```
-
 ## CI/CD
 
-On every push to `main`, the pipeline validates the application and analyzes it in parallel:
+The repository is hosted at [GitLab](https://gitlab.com/Duskernel/portfolio). GitLab CI runs on branch pushes, merge requests, and tags. When a branch has an open merge request, push events use the merge request pipeline to avoid duplicate runs.
 
-```
-build
-analyze ─→ sync-issues
-```
+- **validate** — runs ESLint, Nuxt/Vue type checking, and Bun unit tests.
+- **build** — runs the production Nuxt build after validation succeeds and keeps `.output/` as a downloadable artifact for one week.
+- **security scans** — retain GitLab's SAST and secret detection templates, including merge request scanning.
 
-- **build** — installs the frozen dependency graph, then runs linting, type checking, unit tests, and a production build
-- **analyze** — runs a SonarQube scan and waits for the quality gate
-- **sync-issues** — creates, updates, and closes Forgejo issues from SonarQube findings
-- **publish** — the Docker publishing job is defined but currently disabled with `if: false`; re-enable it after registry deployment is ready
+Application jobs use Bun `1.3.14`, install with `--frozen-lockfile --ignore-scripts`, and explicitly run `nuxt prepare`. Optional native install scripts are unnecessary with the Bun SQLite connector. Bun's download cache is keyed by the lockfile.
 
-The following secrets must be set in your Forgejo user account (globally available to all repositories):
+Enable a Linux Docker-compatible GitLab runner (GitLab-hosted runners work) in **Settings → CI/CD → Runners**. Application validation and builds do not require CI secrets or Chromium. Chromium is required at runtime for resume PDF generation.
 
-| Secret | Description |
-|---|---|
-| `REGISTRY_URL` | Hostname of the private Docker registry |
-| `REGISTRY_USERNAME` | Username for the registry |
-| `REGISTRY_PASSWORD` | Password for the registry |
-| `SONAR_HOST_URL` | URL of your SonarQube instance |
-| `SONAR_TOKEN` | SonarQube authentication token |
-| `NUXT_GITHUB_TOKEN` | GitHub token — passed at container runtime, not needed at build time |
-
-The published image is tagged with both `latest` and the commit SHA:
-
-```
-$REGISTRY_URL/portfolio:latest
-$REGISTRY_URL/portfolio:<commit-sha>
-```
-
-To deploy, pull and run the latest image:
+Run the same checks locally:
 
 ```bash
-docker pull $REGISTRY_URL/portfolio:latest
-docker run -p 3000:3000 \
-  -e NUXT_GITHUB_TOKEN=your_token \
-  $REGISTRY_URL/portfolio:latest
+bun run check
 ```
+
+The pipeline validates and builds the application; publishing container images and deployment are not configured. The GitHub project feed has been removed while a new way to display projects is chosen.
 
 ## Resume page
 

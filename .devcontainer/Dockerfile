@@ -17,4 +17,16 @@ RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx \
         python3 \
     && rm -rf /var/lib/apt/lists/*
 
+# Docker initializes new generated-file volumes from these directories,
+# including their ownership, before mounting the host workspace over them.
+RUN mkdir -p /workspaces/portfolio/node_modules \
+        /workspaces/portfolio/.nuxt \
+        /workspaces/portfolio/.output \
+        /workspaces/portfolio/.data \
+    && chown -R ubuntu:ubuntu /workspaces/portfolio
+
 USER ubuntu
+
+# Rootless Docker maps the host-owned Git checkout to root in the container.
+# Trust only this workspace so Git and the hook installer work as ubuntu.
+RUN git config --global --add safe.directory /workspaces/portfolio

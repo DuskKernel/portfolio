@@ -35,16 +35,12 @@
           'jobTitle': 'Developer',
           'sameAs': [
             'https://www.linkedin.com/in/pontusgoeth',
-            'https://github.com/redines',
           ],
           'image': `${siteUrl}/profile.jpg`,
         }),
       },
     ],
   })
-
-  // Fetched server-side; token stays in the server runtime config.
-  const { data: repos, error: reposError } = await useFetch('/api/github-repos')
 </script>
 
 <template>
@@ -81,30 +77,6 @@
           <p>{{ t("home.bio_line2") }}</p>
         </div>
       </div>
-    </div>
-
-    <!-- Projects -->
-    <div class="w-full">
-      <h2 class="text-2xl sm:text-3xl font-semibold mb-6 text-center">
-        {{ t("home.projects") }}
-      </h2>
-      <p
-        v-if="reposError"
-        class="text-center text-neutral-400 text-sm"
-        role="status"
-      >
-        {{ t('home.repos_unavailable') }}
-      </p>
-      <ProjectSlider
-        v-else-if="repos?.length"
-        :repos="repos"
-      />
-      <p
-        v-else
-        class="text-center text-neutral-400 text-sm"
-      >
-        {{ t('home.no_repos') }}
-      </p>
     </div>
 
     <!-- Get in touch -->

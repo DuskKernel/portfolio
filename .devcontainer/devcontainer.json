@@ -4,6 +4,14 @@
     "dockerfile": "Dockerfile"
   },
   "remoteUser": "ubuntu",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/portfolio,type=bind",
+  "workspaceFolder": "/workspaces/portfolio",
+  "mounts": [
+    "source=portfolio-${devcontainerId}-node_modules,target=/workspaces/portfolio/node_modules,type=volume",
+    "source=portfolio-${devcontainerId}-nuxt,target=/workspaces/portfolio/.nuxt,type=volume",
+    "source=portfolio-${devcontainerId}-output,target=/workspaces/portfolio/.output,type=volume",
+    "source=portfolio-${devcontainerId}-data,target=/workspaces/portfolio/.data,type=volume"
+  ],
   "init": true,
   "runArgs": ["--shm-size=1gb"],
   "containerEnv": {

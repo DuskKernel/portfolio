@@ -1,6 +1,6 @@
 # Portfolio optimization handoff
 
-_Last updated: 2026-07-14_
+_Historical snapshot from 2026-07-14. The GitLab migration removed the GitHub project feed, carousel, and Forgejo/SonarQube workflows. See the README for current setup and CI instructions._
 
 ## Current Git state
 
@@ -161,7 +161,7 @@ _Last updated: 2026-07-14_
    - `/resume.pdf` remains publicly downloadable, matching the README.
    - Decide whether the PDF should remain public once real personal information replaces placeholders.
 
-2. **Docker/Podman validation**
+2. **Docker validation**
    - Docker is not installed in this environment.
    - The equivalent final Bun filesystem layout was smoke-tested successfully, including health, SSR, IPX, blog queries, protected resume paths, GitHub caching, and PDF generation.
    - Build and run the actual image elsewhere to verify Docker layering, distro Chromium, the health check, and non-root filesystem/process behavior.

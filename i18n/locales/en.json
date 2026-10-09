@@ -12,13 +12,9 @@
     "bio_hi": "Hi!",
     "bio_line1": "I'm a generalist developer focused on building functional, scalable systems. My go-to tools are C#, TypeScript, and Docker, deployed on Linux environments that I manage myself through self-hosting. I enjoy solving backend challenges and creating web experiences that work reliably.",
     "bio_line2": "Outside of my main projects, I occasionally experiment with game development in Godot—it's a fun way to stretch my creativity and learn new patterns. I'm dedicated to keeping up with industry trends and evolving frameworks. When I need to step away from the screen, you'll find me at the gym or picking up a new hobby.",
-    "projects": "Projects",
     "get_in_contact": "Get in touch",
     "contact_blurb": "Feel free to reach out — whether it's about a project, a job opportunity, or just to say hi.",
     "linkedin": "LinkedIn",
-    "github": "GitHub",
-    "no_repos": "No public repositories found.",
-    "repos_unavailable": "Projects are temporarily unavailable.",
     "seo_title": "Pontus Göth — Developer Portfolio",
     "seo_description": "Generalist developer building scalable backend systems and web experiences with C#, TypeScript, and Docker.",
     "og_image_alt": "Pontus Göth — developer portfolio"
@@ -55,12 +51,5 @@
     "skills_heading": "Skills",
     "seo_title": "Resume — Pontus Göth",
     "seo_description": "Resume of Pontus Göth, a developer specializing in web and game development."
-  },
-  "projects": {
-    "no_description": "No description provided.",
-    "carousel_label": "GitHub projects",
-    "previous": "Previous project",
-    "next": "Next project",
-    "slide_status": "Project {current} of {total}"
   }
 }
