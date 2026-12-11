@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
-FROM docker.io/oven/bun:1.3.14 AS bun
+FROM docker.io/oven/bun:1.4.5 AS bun
 
 # Match the Playwright version in bun.lock so its bundled browser is compatible.
-FROM mcr.microsoft.com/playwright:v1.61.1-noble
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
 
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 

@@ -1,0 +1,45 @@
+{
+  "name": "Portfolio (Bun + Nuxt, Podman)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "ubuntu",
+  // Rootless Podman maps the host user to root inside the container by default, which makes the
+  // bind-mounted workspace unwritable for `ubuntu`. Map the host user to UID/GID 1000 (`ubuntu`)
+  // instead, and leave UID remapping to Podman.
+  "updateRemoteUserUID": false,
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/portfolio,type=bind",
+  "workspaceFolder": "/workspaces/portfolio",
+  "mounts": [
+    "source=portfolio-podman-${devcontainerId}-node_modules,target=/workspaces/portfolio/node_modules,type=volume",
+    "source=portfolio-podman-${devcontainerId}-nuxt,target=/workspaces/portfolio/.nuxt,type=volume",
+    "source=portfolio-podman-${devcontainerId}-output,target=/workspaces/portfolio/.output,type=volume",
+    "source=portfolio-podman-${devcontainerId}-data,target=/workspaces/portfolio/.data,type=volume"
+  ],
+  "init": true,
+  "runArgs": [
+    "--userns=keep-id:uid=1000,gid=1000",
+    // Bind mounts are not SELinux-relabelled; without this, SELinux hosts (Fedora, podman machine)
+    // can deny access to the workspace.
+    "--security-opt=label=disable",
+    "--shm-size=1gb"
+  ],
+  "containerEnv": {
+    "NUXT_HOST": "0.0.0.0",
+    "PLAYWRIGHT_BROWSERS_PATH": "/ms-playwright"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Nuxt development server",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bun install --frozen-lockfile",
+  "customizations": {
+    "zed": {
+      "extensions": ["vue"]
+    }
+  }
+}
