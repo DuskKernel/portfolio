@@ -2,7 +2,7 @@
   const { t } = useI18n()
   const route = useRoute()
 
-  const siteUrl = 'https://portfolio.kosuiroom.ovh'
+  const siteUrl = 'https://portfolio.kosuiroom.com'
   const pageUrl = computed(() => route.path === '/' ? siteUrl : `${siteUrl}${route.path}`)
 
   useSeoMeta({

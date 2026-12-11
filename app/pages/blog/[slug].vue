@@ -5,7 +5,7 @@
   const localePath = useLocalePath()
   const route = useRoute()
 
-  const siteUrl = 'https://portfolio.kosuiroom.ovh'
+  const siteUrl = 'https://portfolio.kosuiroom.com'
   const slug = String(route.params.slug)
   const { data: post, error: postError } = await useFetch(`/api/blog/${encodeURIComponent(slug)}`)
 

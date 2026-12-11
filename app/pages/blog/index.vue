@@ -5,7 +5,7 @@
   const route = useRoute()
   const localePath = useLocalePath()
 
-  const siteUrl = 'https://portfolio.kosuiroom.ovh'
+  const siteUrl = 'https://portfolio.kosuiroom.com'
   const pageUrl = computed(() => `${siteUrl}${route.path}`)
 
   useSeoMeta({

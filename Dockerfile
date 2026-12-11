@@ -1,6 +1,6 @@
 # use the official Bun image
 # see all versions at https://hub.docker.com/r/oven/bun/tags
-FROM oven/bun:1.3.14 AS base
+FROM oven/bun:1.4.5 AS base
 WORKDIR /app
 
 # install dependencies in dedicated layers for better caching
@@ -20,7 +20,7 @@ COPY . .
 RUN bun --bun run build
 
 # copy production dependencies and source code into final image
-FROM oven/bun:1.3.14 AS production
+FROM oven/bun:1.4.5 AS production
 RUN apt-get update && apt-get install -y chromium --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r appuser && useradd -r -g appuser -m -d /home/appuser appuser
