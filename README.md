@@ -13,7 +13,7 @@ Personal portfolio site built with Nuxt 4, featuring a blog and a resume page wi
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) v1.3.14 for local development, or [Docker](https://www.docker.com/) for the Dev Container
+- [Bun](https://bun.sh) v1.4.5 for local development, or [Docker](https://www.docker.com/) for the Dev Container
 
 ## Dev container
 
@@ -124,7 +124,7 @@ The repository is hosted at [GitLab](https://gitlab.com/Duskernel/portfolio). Gi
 - **build** — runs the production Nuxt build after validation succeeds and keeps `.output/` as a downloadable artifact for one week.
 - **security scans** — retain GitLab's SAST and secret detection templates, including merge request scanning.
 
-Application jobs use Bun `1.3.14`, install with `--frozen-lockfile --ignore-scripts`, and explicitly run `nuxt prepare`. Optional native install scripts are unnecessary with the Bun SQLite connector. Bun's download cache is keyed by the lockfile.
+Application jobs use Bun `1.4.5`, install with `--frozen-lockfile --ignore-scripts`, and explicitly run `nuxt prepare`. Optional native install scripts are unnecessary with the Bun SQLite connector. Bun's download cache is keyed by the lockfile.
 
 Enable a Linux Docker-compatible GitLab runner (GitLab-hosted runners work) in **Settings → CI/CD → Runners**. Application validation and builds do not require CI secrets or Chromium. Chromium is required at runtime for resume PDF generation.
 

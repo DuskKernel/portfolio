@@ -19,7 +19,7 @@ variables:
 
 # Keep the Bun setup scoped to application jobs, not the security analyzers.
 .bun-job:
-  image: oven/bun:1.3.14
+  image: oven/bun:1.4.5
   interruptible: true
   rules:
     - when: on_success
@@ -27,7 +27,7 @@ variables:
     BUN_INSTALL_CACHE_DIR: '$CI_PROJECT_DIR/.cache/bun'
   cache:
     key:
-      prefix: bun-1.3.14
+      prefix: bun-1.4.5
       files:
         - bun.lock
     paths:
