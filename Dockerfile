@@ -24,7 +24,6 @@ FROM oven/bun:1.3.14 AS production
 RUN apt-get update && apt-get install -y chromium --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r appuser && useradd -r -g appuser -m -d /home/appuser appuser
-WORKDIR /app
 
 # copy the standalone server output
 COPY --from=build --chown=appuser:appuser /app/.output /app
