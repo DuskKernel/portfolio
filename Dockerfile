@@ -1,6 +1,37 @@
-# use the official Bun image
-# see all versions at https://hub.docker.com/r/oven/bun/tags
-FROM oven/bun:1.4.5 AS base
+# The official oven/bun images ship Bun's default x64 build, which requires AVX2
+# and crashes with "Illegal instruction" on older or virtualised CPUs. Install
+# Bun's "baseline" build instead (needs only SSE4.2) from the GitHub release,
+# verified against the release checksums.
+ARG BUN_VERSION=1.4.5
+ARG DEBIAN_IMAGE=debian:bookworm-slim
+
+FROM ${DEBIAN_IMAGE} AS bun
+ARG BUN_VERSION
+# Set by BuildKit/Buildah; defaults to amd64 for the legacy builder.
+ARG TARGETARCH=amd64
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl unzip \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) asset="bun-linux-x64-baseline" ;; \
+      arm64) asset="bun-linux-aarch64" ;; \
+      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    base="https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}"; \
+    cd /tmp; \
+    curl -fsSLO "${base}/${asset}.zip"; \
+    curl -fsSL "${base}/SHASUMS256.txt" -o SHASUMS256.txt; \
+    grep " ${asset}.zip\$" SHASUMS256.txt | sha256sum -c -; \
+    unzip -q "${asset}.zip"; \
+    install -m 0755 "${asset}/bun" /usr/local/bin/bun; \
+    ln -s /usr/local/bin/bun /usr/local/bin/bunx; \
+    rm -rf /tmp/*; \
+    bun --version
+
+FROM ${DEBIAN_IMAGE} AS base
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+COPY --from=bun /usr/local/bin/bunx /usr/local/bin/bunx
 WORKDIR /app
 
 # install dependencies in dedicated layers for better caching
@@ -20,7 +51,7 @@ COPY . .
 RUN bun --bun run build
 
 # copy production dependencies and source code into final image
-FROM oven/bun:1.4.5 AS production
+FROM base AS production
 RUN apt-get update && apt-get install -y chromium --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r appuser && useradd -r -g appuser -m -d /home/appuser appuser
