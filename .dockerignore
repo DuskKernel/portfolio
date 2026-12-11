@@ -1,6 +1,6 @@
 # Version control and editor metadata
 .git
-.gitlab-ci.yml
+.forgejo
 .devcontainer
 .vscode
 .idea

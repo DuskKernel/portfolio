@@ -37,7 +37,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   site: {
-    url: 'https://portfolio.kosuiroom.ovh',
+    url: 'https://portfolio.kosuiroom.com',
     name: 'Pontus Göth — Portfolio',
   },
 
@@ -66,6 +66,15 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'bun',
   },
+  telemetry: false,
+
+  hooks: {
+    // Nuxt 4.7 still sets Vite's deprecated `css.devSourcemap`, which makes Vite 8 warn.
+    // Sourcemaps are disabled above, so dropping it keeps Vite's default (off).
+    'vite:extendConfig'(config) {
+      delete config.css?.devSourcemap
+    },
+  },
 
   eslint: {
     config: {
@@ -85,7 +94,7 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
     langDir: 'locales',
     locales,
-    baseUrl: 'https://portfolio.kosuiroom.ovh',
+    baseUrl: 'https://portfolio.kosuiroom.com',
   },
 
   sitemap: {

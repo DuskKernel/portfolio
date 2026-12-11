@@ -1,5 +1,5 @@
 # =============================================================================
-# robots.txt — portfolio.kosuiroom.ovh
+# robots.txt — portfolio.kosuiroom.com
 # =============================================================================
 # Policy: Allow legitimate search engine crawlers. Block AI training scrapers
 # and data extraction bots that harvest content for model training.
@@ -123,4 +123,4 @@ Disallow: /
 # ---------------------------------------------------------------------------
 # Sitemap
 # ---------------------------------------------------------------------------
-Sitemap: https://portfolio.kosuiroom.ovh/sitemap.xml
+Sitemap: https://portfolio.kosuiroom.com/sitemap.xml

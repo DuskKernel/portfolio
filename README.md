@@ -13,7 +13,7 @@ Personal portfolio site built with Nuxt 4, featuring a blog and a resume page wi
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) v1.4.5 for local development, or [Docker](https://www.docker.com/) for the Dev Container
+- [Bun](https://bun.sh) v1.4.5 for local development, or [Docker](https://www.docker.com/) / [Podman](https://podman.io/) for the Dev Container
 
 ## Dev container
 
@@ -31,6 +31,16 @@ Port `3000` is forwarded automatically. Use Docker as the container engine in yo
 Dependencies and generated files (`node_modules`, `.nuxt`, `.output`, and `.data`) use dedicated Docker volumes owned by the container's `ubuntu` user. This prevents rootless Docker from treating host-generated dependencies as root-owned files and causing Bun's `Failed to link ... EEXIST` errors. After changing the Dev Container configuration, rebuild/recreate the container in your editor to apply the mounts. The workspace path is `/workspaces/portfolio`.
 
 Other editors and tools that implement the Dev Container specification can open `.devcontainer/devcontainer.json` directly.
+
+### Podman
+
+Podman has its own configuration in `.devcontainer/podman/devcontainer.json`. It builds the same `.devcontainer/Dockerfile` but adds `--userns=keep-id:uid=1000,gid=1000` (maps your user to the container's `ubuntu` user so the bind-mounted workspace stays writable) and `--security-opt=label=disable` (avoids SELinux denials on the workspace). These flags are Podman-specific and rejected by Docker, so keep Docker users on the default configuration. When changing one file, mirror the change in the other.
+
+1. Start the engine: `podman machine start` (Windows/macOS).
+2. In VS Code, set `dev.containers.dockerPath` to `podman` (add the Podman install directory to `PATH` if the command is not found), then run **Dev Containers: Reopen in Container** and choose the **Portfolio (Bun + Nuxt, Podman)** configuration.
+3. Without an editor: `npx @devcontainers/cli up --docker-path podman --workspace-folder . --config .devcontainer/podman/devcontainer.json`.
+
+The Podman configuration uses its own volume names (`portfolio-podman-*`), so it does not share dependencies with a Docker-based container.
 
 ## Setup
 
@@ -118,15 +128,14 @@ The Docker image installs system Chromium via `apt-get` and sets `CHROMIUM_PATH=
 
 ## CI/CD
 
-The repository is hosted at [GitLab](https://gitlab.com/Duskernel/portfolio). GitLab CI runs on branch pushes, merge requests, and tags. When a branch has an open merge request, push events use the merge request pipeline to avoid duplicate runs.
+CI runs on Forgejo Actions (`.forgejo/workflows/ci.yml`) for branch pushes, tags, and pull requests. Pull requests from branches in this repository are already covered by their push run, so only pull requests from forks start a separate run.
 
 - **validate** — runs ESLint, Nuxt/Vue type checking, and Bun unit tests.
-- **build** — runs the production Nuxt build after validation succeeds and keeps `.output/` as a downloadable artifact for one week.
-- **security scans** — retain GitLab's SAST and secret detection templates, including merge request scanning.
+- **build** — runs the production Nuxt build after validation succeeds.
 
-Application jobs use Bun `1.4.5`, install with `--frozen-lockfile --ignore-scripts`, and explicitly run `nuxt prepare`. Optional native install scripts are unnecessary with the Bun SQLite connector. Bun's download cache is keyed by the lockfile.
+Jobs use Bun `1.4.5`, install with `--frozen-lockfile --ignore-scripts`, and explicitly run `nuxt prepare`. Optional native install scripts are unnecessary with the Bun SQLite connector. Bun's download cache is keyed by the lockfile.
 
-Enable a Linux Docker-compatible GitLab runner (GitLab-hosted runners work) in **Settings → CI/CD → Runners**. Application validation and builds do not require CI secrets or Chromium. Chromium is required at runtime for resume PDF generation.
+The workflow needs a Forgejo runner with the `ubuntu-latest` label and Node.js in the job image (required by `actions/checkout`). Application validation and builds do not require CI secrets or Chromium. Chromium is required at runtime for resume PDF generation.
 
 Run the same checks locally:
 
