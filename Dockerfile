@@ -1,6 +1,7 @@
 # Node.js LTS on Debian (trixie). The official images are rebuilt regularly with
 # Debian security updates, and Node itself is tracked by image scanners.
 ARG NODE_IMAGE=node:26-trixie-slim
+ARG DEBIAN_IMAGE=debian:trixie-slim
 
 FROM ${NODE_IMAGE} AS base
 WORKDIR /app
@@ -21,14 +22,16 @@ RUN npm run build
 # The production image holds only the standalone Nitro output: Nitro traces the
 # runtime modules it needs into .output/server/node_modules, so no npm, no full
 # node_modules and no dev dependencies ship in it.
-FROM ${NODE_IMAGE} AS production
+# It starts from plain Debian (the same release the Node image is built on) and
+# copies in only the node binary. Deleting npm from the Node image would still
+# leave it in the base image's layers, where image scanners find its bundled
+# dependencies (such as tar); starting from Debian keeps npm out of every layer.
+FROM ${DEBIAN_IMAGE} AS production
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends chromium \
     && rm -rf /var/lib/apt/lists/* \
-    # npm/corepack are not needed at runtime; removing them drops their bundled
-    # dependencies (and any advisories against them) from the image.
-    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     && groupadd -r appuser && useradd -r -g appuser -m -d /home/appuser appuser
 
 WORKDIR /app
