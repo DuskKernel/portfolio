@@ -50,6 +50,14 @@
     "vitest": "4.1.12",
     "vue-tsc": "3.4.1"
   },
+  "overrides": {
+    "@nuxt/content": {
+      "zod": "^4.6.6"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    }
+  },
   "engines": {
     "node": ">=24"
   }
