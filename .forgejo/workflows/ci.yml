@@ -7,8 +7,7 @@ on:
   pull_request:
 
 env:
-  BUN_VERSION: 1.4.5
-  BUN_INSTALL_CACHE_DIR: ${{ github.workspace }}/.cache/bun
+  NODE_VERSION: 26
 
 jobs:
   validate:
@@ -21,32 +20,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
-      - name: Cache Bun downloads
-        uses: actions/cache@v4
-        with:
-          path: .cache/bun
-          key: bun-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
-          restore-keys: bun-${{ env.BUN_VERSION }}-
-
-      # The Bun SQLite connector does not need optional native install scripts.
+      # No dependency needs install scripts (Nuxt Content uses node:sqlite).
       - name: Install dependencies
         run: |
-          bun install --frozen-lockfile --ignore-scripts
-          bun --bun run nuxt prepare
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx nuxt prepare
+
+      # Fails on critical advisories. npm counts Nuxt's build tooling as production
+      # dependencies, so known high advisories in build-time packages (zod via
+      # @nuxt/content, tar via nitropack) show up here even though they are not
+      # in the runtime image: Nitro ships only the traced .output/server/node_modules.
+      # Raise this to `high` once those upstream packages are updated.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=critical
 
       - name: Lint
-        run: bun --bun run lint
+        run: npm run lint
 
       - name: Type check
-        run: bun run typecheck
+        run: npm run typecheck
 
       - name: Test
-        run: bun run test
+        run: npm test
 
   build:
     name: Build
@@ -56,22 +57,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          bun-version: ${{ env.BUN_VERSION }}
-
-      - name: Cache Bun downloads
-        uses: actions/cache@v4
-        with:
-          path: .cache/bun
-          key: bun-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
-          restore-keys: bun-${{ env.BUN_VERSION }}-
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
       - name: Install dependencies
         run: |
-          bun install --frozen-lockfile --ignore-scripts
-          bun --bun run nuxt prepare
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx nuxt prepare
 
       - name: Build
-        run: bun run build
+        run: npm run build

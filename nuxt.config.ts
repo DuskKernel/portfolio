@@ -43,7 +43,8 @@ export default defineNuxtConfig({
 
   content: {
     experimental: {
-      sqliteConnector: 'bun',
+      // Node's built-in node:sqlite: no native better-sqlite3 build needed.
+      sqliteConnector: 'native',
     },
   },
 
@@ -61,10 +62,10 @@ export default defineNuxtConfig({
   sourcemap: { server: false, client: false },
   compatibilityDate: '2025-07-15',
 
-  // Match the runtime used by the scripts, CI, and Docker image. This also
-  // traces Bun's package exports into the standalone production output.
+  // Standalone Node.js server in .output; Nitro traces only the runtime
+  // dependencies it needs into .output/server/node_modules.
   nitro: {
-    preset: 'bun',
+    preset: 'node-server',
   },
   telemetry: false,
 

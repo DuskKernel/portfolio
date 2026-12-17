@@ -2,54 +2,55 @@
   "name": "portfolio",
   "type": "module",
   "private": true,
-  "packageManager": "bun@1.4.5",
   "scripts": {
-    "build": "bun --bun run nuxt build",
-    "dev": "bun --bun run nuxt dev",
-    "generate": "bun --bun run nuxt generate",
-    "preview": "bun --bun run nuxt preview",
-    "postinstall": "bun --bun run nuxt prepare",
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
     "setup:browsers": "playwright install chromium",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "bun test",
-    "typecheck": "bun --bun run nuxt typecheck",
-    "check": "bun run lint && bun run typecheck && bun test && bun run build",
+    "test": "vitest run",
+    "typecheck": "nuxt typecheck",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
-    "pre-commit": "bun --bun run lint-staged"
+    "pre-commit": "npx lint-staged"
   },
   "lint-staged": {
-    "*.{js,ts,mjs,vue}": "bun --bun run eslint --fix"
+    "*.{js,ts,mjs,vue}": "eslint --fix"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-brands-svg-icons": "^7.3.1",
-    "@fortawesome/free-regular-svg-icons": "^7.3.1",
-    "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/vue-fontawesome": "^3.3.3",
-    "@nuxt/content": "^3.17.0",
-    "@nuxt/fonts": "^1.2.2",
-    "@nuxt/image": "^2.2.1",
-    "@nuxtjs/i18n": "^10.8.0",
-    "@nuxtjs/sitemap": "^9.4.0",
-    "@nuxtjs/tailwindcss": "^6.14.0",
-    "better-sqlite3": "^13.2.0",
-    "nuxt": "^4.7.1",
-    "playwright": "^1.66.0",
-    "vue": "^3.5.47",
-    "vue-router": "^5.7.1"
+    "@fortawesome/fontawesome-svg-core": "7.3.1",
+    "@fortawesome/free-brands-svg-icons": "7.3.1",
+    "@fortawesome/free-regular-svg-icons": "7.3.1",
+    "@fortawesome/free-solid-svg-icons": "7.3.1",
+    "@fortawesome/vue-fontawesome": "3.3.3",
+    "@nuxt/content": "3.17.0",
+    "@nuxt/fonts": "1.2.2",
+    "@nuxt/image": "2.2.1",
+    "@nuxtjs/i18n": "10.8.0",
+    "@nuxtjs/sitemap": "9.4.0",
+    "@nuxtjs/tailwindcss": "6.14.0",
+    "nuxt": "4.7.1",
+    "playwright": "1.66.0",
+    "vue": "3.5.47",
+    "vue-router": "5.7.1"
   },
   "devDependencies": {
-    "@nuxt/eslint": "^1.17.0",
-    "@types/bun": "^1.4.5",
-    "@types/node": "^26.6.12",
-    "eslint": "^10.17.0",
-    "lint-staged": "^17.7.0",
-    "simple-git-hooks": "^2.14.0",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.2",
-    "vue-tsc": "^3.4.1"
+    "@nuxt/eslint": "1.17.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "lint-staged": "17.7.0",
+    "simple-git-hooks": "2.14.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "4.0.0",
+    "vue-tsc": "3.4.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

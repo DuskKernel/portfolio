@@ -1,14 +1,10 @@
 # syntax=docker/dockerfile:1
 
-FROM docker.io/oven/bun:1.4.5 AS bun
-
-# Match the Playwright version in bun.lock so its bundled browser is compatible.
+# Match the Playwright version in package-lock.json so its bundled browser is compatible.
+# The image already ships Node.js and npm.
 FROM mcr.microsoft.com/playwright:v1.66.0-noble
 
-COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
-
-RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx \
-    && apt-get update \
+RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates \

@@ -1,5 +1,5 @@
 {
-  "name": "Portfolio (Bun + Nuxt)",
+  "name": "Portfolio (Node.js + Nuxt)",
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -25,7 +25,7 @@
       "onAutoForward": "notify"
     }
   },
-  "postCreateCommand": "bun install --frozen-lockfile",
+  "postCreateCommand": "npm ci",
   "customizations": {
     "zed": {
       "extensions": ["vue"]
