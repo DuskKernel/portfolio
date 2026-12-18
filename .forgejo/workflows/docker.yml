@@ -64,14 +64,22 @@ jobs:
       # COOLIFY_URL (Coolify's base URL, kept out of the public mirror),
       # COOLIFY_RESOURCE_UUID (the Docker Image resource's UUID) and
       # COOLIFY_TOKEN (an API token with the deploy permission). Skipped until
-      # they are set; redeploy from Coolify by hand meanwhile.
+      # they are set; redeploy from Coolify by hand meanwhile. The check is in
+      # the script because a step's own env is not available to its `if`.
       - name: Trigger Coolify deployment
         env:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_RESOURCE_UUID: ${{ secrets.COOLIFY_RESOURCE_UUID }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        if: env.COOLIFY_URL != '' && env.COOLIFY_RESOURCE_UUID != ''
         run: |
+          missing=""
+          for name in COOLIFY_URL COOLIFY_RESOURCE_UUID COOLIFY_TOKEN; do
+            [ -n "${!name}" ] || missing="${missing} ${name}"
+          done
+          if [ -n "${missing}" ]; then
+            echo "Skipping the Coolify deployment; secrets not set:${missing}"
+            exit 0
+          fi
           curl --fail-with-body --silent --show-error --max-time 60 \
             --header "Authorization: Bearer ${COOLIFY_TOKEN}" \
             "${COOLIFY_URL}/api/v1/deploy?uuid=${COOLIFY_RESOURCE_UUID}&force=false"
