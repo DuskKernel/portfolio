@@ -10,9 +10,9 @@ name: Docker image
 # Needs:
 # - a runner whose jobs can use Docker (docker_host in the runner config) on a
 #   CPU with AVX2;
-# - variable DEPLOY_REGISTRY: host of the registry on Coolify;
-# - variable CACHE_REGISTRY (optional): host of the registry for the build
-#   cache; defaults to this Forgejo instance;
+# - secret DEPLOY_REGISTRY: host of the registry on Coolify;
+# - secret CACHE_REGISTRY (optional): host of the registry for the build cache;
+#   defaults to this Forgejo instance;
 # - secret REGISTRY_TOKEN: a Forgejo access token with the write:package scope;
 # - secrets DEPLOY_REGISTRY_USER and DEPLOY_REGISTRY_PASSWORD: the login of the
 #   registry on Coolify;
@@ -20,12 +20,8 @@ name: Docker image
 #   deploy.
 #
 # Set everything except COOLIFY_RESOURCE_UUID on the organization so every
-# repository's workflows share it. Hosts are variables, not secrets, so that
-# image names are not masked in the logs.
-
-env:
-  DEPLOY_REGISTRY: ${{ vars.DEPLOY_REGISTRY }}
-  CACHE_REGISTRY: ${{ vars.CACHE_REGISTRY }}
+# repository's workflows share it. Being secrets, the registry hosts show as
+# *** in the logs.
 
 on:
   push:
@@ -40,24 +36,30 @@ jobs:
   image:
     name: Build and push
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_REGISTRY: ${{ secrets.DEPLOY_REGISTRY }}
+      CACHE_REGISTRY: ${{ secrets.CACHE_REGISTRY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
       # The image goes to the registry on Coolify; the build cache stays in
-      # CACHE_REGISTRY, by default this Forgejo instance's registry.
+      # CACHE_REGISTRY, by default this Forgejo instance's registry. The names
+      # are passed on through GITHUB_ENV, not step outputs: they contain secret
+      # values, and outputs that do may be dropped.
       - name: Image name
-        id: image
         run: |
           if [ -z "${DEPLOY_REGISTRY}" ]; then
-            echo "::error::Set the variable DEPLOY_REGISTRY (host of the registry on Coolify)."
+            echo "::error::Set the secret DEPLOY_REGISTRY (host of the registry on Coolify)."
             exit 1
           fi
           registry="${CACHE_REGISTRY:-${GITHUB_SERVER_URL#*://}}"
           registry="${registry%/}"
-          echo "cache_registry=${registry}" >> "$GITHUB_OUTPUT"
-          echo "cache=${registry}/${GITHUB_REPOSITORY,,}:buildcache" >> "$GITHUB_OUTPUT"
-          echo "name=${DEPLOY_REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          {
+            echo "CACHE_REGISTRY=${registry}"
+            echo "CACHE_REF=${registry}/${GITHUB_REPOSITORY,,}:buildcache"
+            echo "IMAGE_NAME=${DEPLOY_REGISTRY}/${GITHUB_REPOSITORY,,}"
+          } >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: https://github.com/docker/setup-buildx-action@v4
@@ -65,7 +67,7 @@ jobs:
       - name: Log in to the Forgejo registry
         uses: https://github.com/docker/login-action@v4
         with:
-          registry: ${{ steps.image.outputs.cache_registry }}
+          registry: ${{ env.CACHE_REGISTRY }}
           username: ${{ github.repository_owner }}
           password: ${{ secrets.REGISTRY_TOKEN }}
 
@@ -83,10 +85,10 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ${{ steps.image.outputs.name }}:latest
-            ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
-          cache-from: type=registry,ref=${{ steps.image.outputs.cache }}
-          cache-to: type=registry,ref=${{ steps.image.outputs.cache }},mode=max
+            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
+          cache-from: type=registry,ref=${{ env.CACHE_REF }}
+          cache-to: type=registry,ref=${{ env.CACHE_REF }},mode=max
 
       # Ask Coolify to pull the new image and redeploy. Needs the secrets
       # COOLIFY_URL (Coolify's base URL, kept out of the public mirror),
