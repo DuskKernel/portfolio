@@ -50,7 +50,7 @@
         <NuxtLink
           v-if="!isHome"
           :to="localePath('/')"
-          class="sm:hidden p-2 rounded text-slate-300 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-400"
+          class="sm:hidden p-2 rounded-sm text-slate-300 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-400"
           :aria-label="t('nav.home')"
         >
           <svg
@@ -79,7 +79,7 @@
             id="language-menu-button"
             ref="languageButtonRef"
             type="button"
-            class="flex items-center gap-1.5 rounded text-slate-400 hover:text-sky-400 transition focus-visible:ring-2 focus-visible:ring-sky-400"
+            class="flex items-center gap-1.5 rounded-sm text-slate-400 hover:text-sky-400 transition focus-visible:ring-2 focus-visible:ring-sky-400"
             :aria-label="t('nav.language')"
             aria-controls="language-menu"
             :aria-expanded="isLangOpen"
@@ -119,7 +119,7 @@
                 v-for="loc in sortedLocales"
                 :key="loc.code"
                 type="button"
-                class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700 transition focus-visible:outline-none focus-visible:bg-slate-700"
+                class="w-full text-left px-4 py-2 text-sm hover:bg-slate-700 transition focus-visible:outline-hidden focus-visible:bg-slate-700"
                 :class="locale === loc.code ? 'text-sky-400 font-medium' : 'text-slate-300'"
                 :aria-current="locale === loc.code ? 'true' : undefined"
                 @click="selectLocale(loc.code as Parameters<typeof setLocale>[0])"
@@ -163,7 +163,7 @@
 
     <!-- Bottom gradient fade into page content -->
     <div
-      class="absolute left-0 right-0 top-full h-8 bg-gradient-to-b from-slate-950/60 to-transparent pointer-events-none"
+      class="absolute left-0 right-0 top-full h-8 bg-linear-to-b from-slate-950/60 to-transparent pointer-events-none"
       aria-hidden="true"
     ></div>
   </nav>

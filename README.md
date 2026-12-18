@@ -5,7 +5,7 @@ Personal portfolio site built with Nuxt 4, featuring a blog and a resume page wi
 ## Tech stack
 
 - **[Nuxt 4](https://nuxt.com)** — full-stack Vue meta-framework
-- **[Tailwind CSS](https://tailwindcss.com)** — utility-first styling
+- **[Tailwind CSS v4](https://tailwindcss.com)** — utility-first styling through the `@tailwindcss/vite` plugin
 - **[@nuxt/content](https://content.nuxt.com)** — Markdown-based blog
 - **[@nuxtjs/i18n](https://i18n.nuxtjs.org)** — localisation (en, sv)
 - **[Playwright](https://playwright.dev)** — server-side PDF generation for the resume page
@@ -52,7 +52,7 @@ npm ci
 
 ### 2. Download the Playwright browser
 
-The resume page generates a downloadable PDF server-side using a headless Chromium browser managed by Playwright. Download it once with:
+The resume PDFs are rendered at build time with a headless Chromium browser managed by Playwright. To render them locally, download the browser once with:
 
 ```bash
 npm run setup:browsers
@@ -70,7 +70,7 @@ cp .env.example .env
 
 | Variable | Required | Description |
 |---|---|---|
-| `CHROMIUM_PATH` | No | Path to a system Chromium binary. **Leave unset locally** — Playwright uses its own downloaded browser. Only set this in Docker/CI. |
+| `CHROMIUM_PATH` | No | Path to a system Chromium binary for `npm run render:resume`. **Leave unset locally**: Playwright uses its own downloaded browser. |
 
 ## Development
 
@@ -87,6 +87,14 @@ Build for production:
 ```bash
 npm run build
 ```
+
+Render the resume PDFs into `.output/public/downloads/` (needs the Playwright browser from step 2):
+
+```bash
+npm run render:resume
+```
+
+`/resume.pdf?lang=en` and `/resume.pdf?lang=sv` redirect to these files. The print view they are rendered from (`/resume?pdf=1`) is only reachable with a render token that the script passes to the server it starts, so it stays closed in production.
 
 Preview the production build locally:
 
@@ -120,17 +128,21 @@ docker build -t portfolio .
 docker run -p 3000:3000 portfolio
 ```
 
-The Docker image builds on the official `node:26-trixie-slim` image. The production stage contains only Node.js, system Chromium and the standalone `.output` directory: Nitro traces the runtime modules it needs, so dev dependencies, the full `node_modules` tree, npm and corepack are not shipped. The container runs as an unprivileged `appuser`.
+The Docker build has three steps:
+
+1. **Build** on the official `node:26-trixie-slim` image.
+2. **Render the resume PDFs** in the Playwright image (`mcr.microsoft.com/playwright`), which ships Chromium. Keep its tag equal to the `playwright` version in `package.json`.
+3. **Run** on `gcr.io/distroless/nodejs26-debian13:nonroot`: Node.js and glibc only, with no shell, package manager or browser. It holds only the standalone `.output` directory, owned by root and read-only to the app, and runs as the unprivileged `nonroot` user. Nuxt Content writes its SQLite database to the working directory, `/tmp`.
+
+Nitro traces the runtime modules it needs, so dev dependencies, the full `node_modules` tree and npm are not shipped. Because the image has no shell, debug it from the outside (`docker logs`, the `/health` route) rather than with `docker exec`.
 
 Installs use `npm ci --ignore-scripts`: no dependency needs a lifecycle script, because Nuxt Content uses `node:sqlite`.
-
-The Docker image installs system Chromium via `apt-get` and sets `CHROMIUM_PATH=/usr/bin/chromium` automatically — no extra configuration needed.
 
 ## CI/CD
 
 CI runs on Forgejo Actions (`.forgejo/workflows/ci.yml`) for branch pushes, tags, and pull requests. Pull requests from branches in this repository are already covered by their push run, so only pull requests from forks start a separate run.
 
-- **validate** — runs `npm audit` on production dependencies, ESLint, Nuxt/Vue type checking, and Vitest unit tests.
+- **validate** — runs `npm audit` on production dependencies, Nuxt/Vue type checking (which also fails on unused variables and parameters), and Vitest unit tests.
 - **build** — runs the production Nuxt build after validation succeeds.
 
 Jobs use Node.js 26, install with `npm ci --ignore-scripts`, and explicitly run `nuxt prepare`. The npm cache is keyed by `package-lock.json`.

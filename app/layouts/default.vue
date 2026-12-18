@@ -6,7 +6,7 @@
   <div class="antialiased min-h-screen bg-slate-950 text-white flex flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only fixed top-3 left-3 z-[60] rounded bg-slate-100 px-4 py-2 text-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400"
+      class="sr-only focus:not-sr-only fixed top-3 left-3 z-60 rounded-sm bg-slate-100 px-4 py-2 text-slate-950 focus-visible:ring-2 focus-visible:ring-sky-400"
     >
       {{ t('nav.skip_to_content') }}
     </a>

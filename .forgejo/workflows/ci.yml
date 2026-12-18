@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -32,16 +32,10 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx nuxt prepare
 
-      # Fails on critical advisories. npm counts Nuxt's build tooling as production
-      # dependencies, so known high advisories in build-time packages (zod via
-      # @nuxt/content, tar via nitropack) show up here even though they are not
-      # in the runtime image: Nitro ships only the traced .output/server/node_modules.
-      # Raise this to `high` once those upstream packages are updated.
+      # Fails on high or critical advisories. The zod and tar advisories in
+      # build-time packages are resolved through `overrides` in package.json.
       - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=critical
-
-      - name: Lint
-        run: npm run lint
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Type check
         run: npm run typecheck
@@ -55,10 +49,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm

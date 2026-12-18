@@ -24,5 +24,5 @@ RUN mkdir -p /workspaces/portfolio/node_modules \
 USER ubuntu
 
 # Rootless Docker maps the host-owned Git checkout to root in the container.
-# Trust only this workspace so Git and the hook installer work as ubuntu.
+# Trust only this workspace so Git works as ubuntu.
 RUN git config --global --add safe.directory /workspaces/portfolio

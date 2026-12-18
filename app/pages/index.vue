@@ -49,7 +49,7 @@
     <div class="flex flex-col items-center lg:flex-row lg:items-center lg:gap-20">
       <!-- Profile photo -->
       <div
-        class="shrink-0 bg-gradient-to-b from-blue-700 to-blue-400 rounded-full w-44 h-44 sm:w-56 sm:h-56 lg:w-80 lg:h-80 relative overflow-hidden"
+        class="shrink-0 bg-linear-to-b from-blue-700 to-blue-400 rounded-full w-44 h-44 sm:w-56 sm:h-56 lg:w-80 lg:h-80 relative overflow-hidden"
       >
         <NuxtImg
           src="/profile.jpg"

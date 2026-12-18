@@ -3,6 +3,7 @@
 import { readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const localesDir = resolve(__dirname, 'i18n/locales')
@@ -14,9 +15,13 @@ const locales = readdirSync(localesDir)
     return { code, language: code, name: raw.charAt(0).toUpperCase() + raw.slice(1), file }
   })
 
+// Unused locals and parameters fail `npm run typecheck` (prefix a parameter with _
+// to keep it). Applied to every part of the project: app, server, shared and node.
+const strictUnused = { compilerOptions: { noUnusedLocals: true, noUnusedParameters: true } }
+
 export default defineNuxtConfig({
 
-  modules: ['@nuxt/eslint', '@nuxtjs/tailwindcss', '@nuxt/image', '@nuxt/fonts', '@nuxt/content', '@nuxtjs/i18n', '@nuxtjs/sitemap'],
+  modules: ['@nuxt/image', '@nuxt/fonts', '@nuxt/content', '@nuxtjs/i18n', '@nuxtjs/sitemap'],
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
 
   app: {
@@ -57,6 +62,13 @@ export default defineNuxtConfig({
         'x-frame-options': 'DENY',
       },
     },
+    // Resume PDFs rendered at build time by scripts/render-resume-pdfs.ts.
+    '/downloads/**': {
+      headers: {
+        'cache-control': 'public, max-age=3600',
+        'content-disposition': 'attachment',
+      },
+    },
   },
 
   sourcemap: { server: false, client: false },
@@ -66,6 +78,17 @@ export default defineNuxtConfig({
   // dependencies it needs into .output/server/node_modules.
   nitro: {
     preset: 'node-server',
+    typescript: { tsConfig: strictUnused },
+  },
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
+
+  typescript: {
+    tsConfig: strictUnused,
+    sharedTsConfig: strictUnused,
+    nodeTsConfig: strictUnused,
   },
   telemetry: false,
 
@@ -74,12 +97,6 @@ export default defineNuxtConfig({
     // Sourcemaps are disabled above, so dropping it keeps Vite's default (off).
     'vite:extendConfig'(config) {
       delete config.css?.devSourcemap
-    },
-  },
-
-  eslint: {
-    config: {
-      stylistic: true,
     },
   },
 

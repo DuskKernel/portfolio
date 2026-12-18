@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { getInternalBase, parseResumeLanguage } from '../../server/utils/resume'
-import { isResumeRenderPath } from '../../server/utils/resume-render-auth'
+import { parseResumeLanguage, resumePdfPath } from '../../server/utils/resume'
+import { isResumeRenderPath, resolveResumeRenderToken } from '../../server/utils/resume-render-auth'
 
 describe('resume utilities', () => {
   it('accepts only supported locales', () => {
@@ -20,11 +20,16 @@ describe('resume utilities', () => {
     expect(isResumeRenderPath('/resume.pdf')).toBe(false)
   })
 
-  it('prefers NITRO_PORT and validates the port', () => {
-    expect(getInternalBase({ NITRO_PORT: '4000', PORT: '5000' })).toBe('http://127.0.0.1:4000')
-    expect(getInternalBase({ PORT: '5000' })).toBe('http://127.0.0.1:5000')
-    expect(getInternalBase({ NITRO_PORT: '80' })).toBe('http://127.0.0.1')
-    expect(() => getInternalBase({ NITRO_PORT: '0' })).toThrow('Invalid internal server port')
-    expect(() => getInternalBase({ NITRO_PORT: 'invalid' })).toThrow('Invalid internal server port')
+  it('maps each language to its build-time PDF', () => {
+    expect(resumePdfPath('en')).toBe('/downloads/resume-en.pdf')
+    expect(resumePdfPath('sv')).toBe('/downloads/resume-sv.pdf')
+  })
+
+  it('uses a supplied render token only when it is long enough', () => {
+    const supplied = 'a'.repeat(64)
+    expect(resolveResumeRenderToken(supplied)).toBe(supplied)
+    expect(resolveResumeRenderToken('short')).not.toBe('short')
+    expect(resolveResumeRenderToken(undefined)).toMatch(/^[0-9a-f]{64}$/)
+    expect(resolveResumeRenderToken(undefined)).not.toBe(resolveResumeRenderToken(undefined))
   })
 })

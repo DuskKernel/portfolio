@@ -7,20 +7,12 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "render:resume": "node scripts/render-resume-pdfs.ts",
     "postinstall": "nuxt prepare",
     "setup:browsers": "playwright install chromium",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "prepare": "simple-git-hooks"
-  },
-  "simple-git-hooks": {
-    "pre-commit": "npx lint-staged"
-  },
-  "lint-staged": {
-    "*.{js,ts,mjs,vue}": "eslint --fix"
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "7.3.1",
@@ -32,23 +24,20 @@
     "@nuxt/fonts": "1.2.2",
     "@nuxt/image": "2.2.1",
     "@nuxtjs/i18n": "10.8.0",
-    "@nuxtjs/sitemap": "8.6.2",
-    "@nuxtjs/tailwindcss": "6.14.0",
+    "@nuxtjs/sitemap": "9.4.1",
+    "@tailwindcss/vite": "4.3.5",
     "nuxt": "4.7.1",
-    "playwright": "1.66.0",
+    "tailwindcss": "4.3.5",
     "vue": "3.5.47",
-    "vue-router": "5.7.1"
+    "vue-router": "5.7.5"
   },
   "devDependencies": {
-    "@nuxt/eslint": "1.17.0",
     "@types/node": "26.6.12",
-    "eslint": "10.17.0",
-    "lint-staged": "17.7.0",
-    "simple-git-hooks": "2.14.0",
+    "playwright": "1.66.0",
     "typescript": "6.0.3",
-    "vite": "8.4.2",
-    "vitest": "4.1.12",
-    "vue-tsc": "3.4.1"
+    "vite": "8.4.4",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.3"
   },
   "overrides": {
     "@nuxt/content": {
@@ -56,9 +45,15 @@
     },
     "@mapbox/node-pre-gyp": {
       "tar": "^8.0.2"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.8"
     }
   },
   "engines": {
     "node": ">=24"
+  },
+  "allowScripts": {
+    "esbuild": false
   }
 }
