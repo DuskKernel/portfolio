@@ -1,10 +1,43 @@
 name: CI
 
+# One pipeline per commit: validate, then either build (other branches, tags
+# and pull requests) or build the Docker image and deploy it (main).
+#
+# Docker image (job `image`):
+# The deployment server's CPU lacks the instructions (such as AVX2) that the
+# native build tools need (rolldown, oxc, Tailwind's oxide), so the image is
+# built on the build server and pushed to the registry that runs on Coolify;
+# the deployment server only pulls and runs it. The deployment server cannot
+# reach Forgejo (separate VLAN), so Forgejo's own registry holds only the build
+# cache.
+#
+# Needs:
+# - a runner whose jobs can use Docker (docker_host in the runner config) on a
+#   CPU with AVX2;
+# - secret DEPLOY_REGISTRY: host of the registry on Coolify;
+# - secret CACHE_REGISTRY (optional): host of the registry for the build cache;
+#   defaults to this Forgejo instance;
+# - secret REGISTRY_TOKEN: a Forgejo access token with the write:package scope;
+# - secrets DEPLOY_REGISTRY_USER and DEPLOY_REGISTRY_PASSWORD: the login of the
+#   registry on Coolify;
+# - secrets COOLIFY_URL, COOLIFY_RESOURCE_UUID and COOLIFY_TOKEN to trigger a
+#   deploy.
+#
+# Set everything except COOLIFY_RESOURCE_UUID on the organization so every
+# repository's workflows share it. Being secrets, the registry hosts show as
+# *** in the logs.
+
 on:
   push:
     branches: ['**']
     tags: ['**']
   pull_request:
+  workflow_dispatch:
+
+# A newer push to the same ref supersedes the running pipeline.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   NODE_VERSION: 26
@@ -43,9 +76,12 @@ jobs:
       - name: Test
         run: npm test
 
+  # On main the image job builds the app inside Docker, so this would only
+  # build it a second time.
   build:
     name: Build
     needs: validate
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -64,3 +100,86 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  image:
+    name: Build and push image
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_REGISTRY: ${{ secrets.DEPLOY_REGISTRY }}
+      CACHE_REGISTRY: ${{ secrets.CACHE_REGISTRY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The image goes to the registry on Coolify; the build cache stays in
+      # CACHE_REGISTRY, by default this Forgejo instance's registry. The names
+      # are passed on through GITHUB_ENV, not step outputs: they contain secret
+      # values, and outputs that do may be dropped.
+      - name: Image name
+        run: |
+          if [ -z "${DEPLOY_REGISTRY}" ]; then
+            echo "::error::Set the secret DEPLOY_REGISTRY (host of the registry on Coolify)."
+            exit 1
+          fi
+          registry="${CACHE_REGISTRY:-${GITHUB_SERVER_URL#*://}}"
+          registry="${registry%/}"
+          {
+            echo "CACHE_REGISTRY=${registry}"
+            echo "CACHE_REF=${registry}/${GITHUB_REPOSITORY,,}:buildcache"
+            echo "IMAGE_NAME=${DEPLOY_REGISTRY}/${GITHUB_REPOSITORY,,}"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: https://github.com/docker/setup-buildx-action@v4
+
+      - name: Log in to the Forgejo registry
+        uses: https://github.com/docker/login-action@v4
+        with:
+          registry: ${{ env.CACHE_REGISTRY }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Log in to the Coolify registry
+        uses: https://github.com/docker/login-action@v4
+        with:
+          registry: ${{ env.DEPLOY_REGISTRY }}
+          username: ${{ secrets.DEPLOY_REGISTRY_USER }}
+          password: ${{ secrets.DEPLOY_REGISTRY_PASSWORD }}
+
+      - name: Build and push
+        uses: https://github.com/docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
+          cache-from: type=registry,ref=${{ env.CACHE_REF }}
+          cache-to: type=registry,ref=${{ env.CACHE_REF }},mode=max
+
+      # Ask Coolify to pull the new image and redeploy. Needs the secrets
+      # COOLIFY_URL (Coolify's base URL),
+      # COOLIFY_RESOURCE_UUID (the Docker Image resource's UUID) and
+      # COOLIFY_TOKEN (an API token with the deploy permission). Skipped until
+      # they are set; redeploy from Coolify by hand meanwhile. The check is in
+      # the script because a step's own env is not available to its `if`.
+      - name: Trigger Coolify deployment
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_RESOURCE_UUID: ${{ secrets.COOLIFY_RESOURCE_UUID }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          missing=""
+          for name in COOLIFY_URL COOLIFY_RESOURCE_UUID COOLIFY_TOKEN; do
+            [ -n "${!name}" ] || missing="${missing} ${name}"
+          done
+          if [ -n "${missing}" ]; then
+            echo "Skipping the Coolify deployment; secrets not set:${missing}"
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            --header "Authorization: Bearer ${COOLIFY_TOKEN}" \
+            "${COOLIFY_URL}/api/v1/deploy?uuid=${COOLIFY_RESOURCE_UUID}&force=false"
